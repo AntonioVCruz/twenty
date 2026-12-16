@@ -204,9 +204,10 @@ def audit_run(api, run, report):
         flows = []
         for flow in row.get('executions', []):
             steps = api.request(f'/runs/{run}/testcases/{row["testCaseUuid"]}/executions/{flow["uuid"]}')
-            warnings = any(re.search(r'retr(?:y|ied|ies)|re[- ]?run|warn(?:ing)?',
-                           json.dumps({key: step.get(key) for key in ('status', 'originalStatus', 'errors', 'warnings', 'crashInfo')}), re.I)
-                           for step in steps)
+            warnings = any(re.search(r'retr(?:y|ied|ies)|re[- ]?run|warn(?:ing)?', json.dumps(value), re.I)
+                           for step in steps
+                           for value in (step.get(key) for key in ('status', 'originalStatus', 'errors', 'warnings', 'crashInfo'))
+                           if value)
             flows.append({'uuid': flow['uuid'], 'status': flow['status'], 'steps': len(steps),
                           'statuses': sorted({step['status'] for step in steps}), 'warnings': warnings})
         cases.append({'uuid': row['testCaseUuid'], 'name': row.get('description', row.get('name')),

@@ -25,6 +25,30 @@ def valid_audit():
 
 
 class EvidenceChecks(unittest.TestCase):
+    def test_actual_remote_audit_reads_warning_values(self):
+        class FixtureApi:
+            warning = None
+
+            def request(self, route, raw=False):
+                if route.endswith('/exact-run'):
+                    return {'id': 'exact-run', 'applicationId': run.POLICY['suite'], 'status': 'Finished',
+                            'url': run.TARGET, 'branch': {'name': 'twenty-ci-123', 'commit': 'a' * 40}}
+                if raw:
+                    return b'exact-report'
+                return [{'status': 'NotChanged', 'warnings': self.warning, 'errors': None}]
+
+            def page(self, route):
+                return [{'testCaseUuid': 'case', 'description': run.POLICY['cases'][0], 'status': 'Passed',
+                         'executions': [{'uuid': 'flow', 'status': 'Passed'}]}]
+
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / 'report.xml'
+            report.write_bytes(b'exact-report')
+            api = FixtureApi()
+            self.assertFalse(run.audit_run(api, 'exact-run', report)['cases'][0]['flows'][0]['warnings'])
+            api.warning = ['Previous click retry warning']
+            self.assertTrue(run.audit_run(api, 'exact-run', report)['cases'][0]['flows'][0]['warnings'])
+
     def test_exact_evidence_and_negative_fixtures(self):
         run.verify_audit(valid_audit(), 'exact-run', 'twenty-ci-123', 'a' * 40)
         changes = [lambda value: value.update(run='wrong-run'),
@@ -162,6 +186,7 @@ class InstallerChecks(unittest.TestCase):
     def test_actual_bash_entrypoint_refuses_unsafe_fixture_reuse(self):
         bash = 'C:/Program Files/Git/bin/bash.exe' if os.name == 'nt' else shutil.which('bash')
         installer = run.HERE.parents[1] / 'install-twenty.sh'
+        revision = subprocess.check_output(['git', '-C', str(installer.parent), 'rev-parse', 'HEAD']).decode().strip()
         with tempfile.TemporaryDirectory(dir=run.HERE) as directory:
             temporary = Path(directory)
             docker = temporary / 'docker'
@@ -178,7 +203,7 @@ case "$1 $2" in
 esac
 ''', newline='\n')
             docker.chmod(0o755)
-            environment = dict(os.environ, TWENTY_E2E_STATE_ROOT=temporary.as_posix(), TWENTY_E2E_SOURCE_SHA='b83e68bc584ee3931b8da2827bb98a9eb8dd32c6',
+            environment = dict(os.environ, TWENTY_E2E_STATE_ROOT=temporary.as_posix(), TWENTY_E2E_SOURCE_SHA=revision,
                                TWENTY_E2E_JOB_ID='123-1', FIXTURE_TEST='none')
             prefix = 'export PATH="$(cygpath -u "$TWENTY_E2E_STATE_ROOT"):$PATH"; exec bash "$@"' if os.name == 'nt' else 'export PATH="$TWENTY_E2E_STATE_ROOT:$PATH"; exec bash "$@"'
 
@@ -199,7 +224,7 @@ esac
             rejected(['install', 'ci'], 'Invalid fixture ownership marker')
             fixture.write_text('TWENTY_FIXTURE_OWNER=' + 'a' * 32 + '\nTWENTY_FIXTURE_PORT=13020\n'
                                'SERVER_URL=http://localhost:13020\n'
-                               'TWENTY_FIXTURE_IMAGE=twenty-e2e:b83e68bc584ee3931b8da2827bb98a9eb8dd32c6\n'
+                               f'TWENTY_FIXTURE_IMAGE=twenty-e2e:{revision}\n'
                                'TWENTY_FIXTURE_WORKSPACE=20202020-1c25-4d02-bf25-6aeccf7ea419\n')
             rejected(['install', 'ci'], 'Refusing foreign volume', FIXTURE_TEST='foreign')
             (state / 'lock').mkdir()
