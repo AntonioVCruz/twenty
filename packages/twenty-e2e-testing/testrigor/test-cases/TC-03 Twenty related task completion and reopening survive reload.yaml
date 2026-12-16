@@ -33,5 +33,7 @@ customSteps: |
   click on exactly "Delete Task"
   check that page doesn't contain button "Close side panel"
   reload
-  check that page contains button "Create task"
+  check that page contains "mark.young@example.com"
+  click link "Tasks" to the right of "Timeline"
+  check that page contains "Schedule follow-up call"
   check that page doesn't contain stored value from "taskName"

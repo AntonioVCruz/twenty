@@ -8,9 +8,9 @@
     "method": "Fresh logged-out browser showed Login/Sign up, exact run ID, branch, commit and one executed case"
   },
   "sha256": {
-    "test-cases/TC-03 Twenty related task completion and reopening survive reload.yaml": "b98d174bc71ecce614d18f8d1cb9b4d8736018df57ae3632cd0f29c1c69afe96",
+    "test-cases/TC-03 Twenty related task completion and reopening survive reload.yaml": "16a1600d1ec4c874b3e7f447e163ef9e7611e64e4385c9e60ae510a18c2596a3",
     "test-cases/TC-04 Twenty related note edits survive reload.yaml": "83a94a375efb2570db158b30ae855f81263f701e2d34df769dfc184d75e7b629",
-    "test-cases/TC-05 Twenty opportunity stage persists across record and board.yaml": "9973685ed4c8f29bb0dc81ec11376f5bbfd8c68a481ed365a7e4c497174acbc7",
+    "test-cases/TC-05 Twenty opportunity stage persists across record and board.yaml": "75914f843ffc9983a94c186f3ffd8fd9adf5a85a4ed16d06c0572d1ddd94c850",
     "test-cases/Twenty Companies saved filter smoke.yaml": "4941ca7300fb33225a3cce4aed78aa8662f21d47054ea081a776bd4346a7d0ee",
     "test-cases/Twenty Person opens the linked company.yaml": "c3945c424dfd0867300ed3529d43af8fa8482443fab2a9b67a161c253ebd0fe5",
     "rules/Create the owned related note and verify persistence.yaml": "61aaa66e46de77426510ce8b3de446db9c9cf1fa7030616b7df4e5f784dba808",

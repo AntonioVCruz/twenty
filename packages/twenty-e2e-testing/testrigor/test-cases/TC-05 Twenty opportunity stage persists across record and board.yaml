@@ -2,7 +2,6 @@ customSteps: |
   Sign in to the seeded Twenty workspace
   generate from regex "[a-z]{12}", and save as "opportunitySuffix"
   save string with parameters "Twenty QA TC05 Opportunity ${opportunitySuffix}" as "opportunityName"
-  save string with parameters "the opportunity card titled ${opportunityName} in the Screening column" as "opportunityCard"
   click link "Opportunities"
   check that page contains "By Stage"
   click button "Create Opportunity"
@@ -22,15 +21,17 @@ customSteps: |
   check that page contains "By Stage"
   scroll up on "Screening" using the mouse until page contains stored value from "opportunityName"
   scroll up on "Screening" using the mouse
+  scroll up on "Tim Apple" below "Screening" using the mouse
   check that page contains stored value from "opportunityName" below "Screening"
   check that page doesn't contain stored value from "opportunityName" below "New"
   reload
   check that page contains "By Stage"
   scroll up on "Screening" using the mouse until page contains stored value from "opportunityName"
   scroll up on "Screening" using the mouse
+  scroll up on "Tim Apple" below "Screening" using the mouse
   check that page contains stored value from "opportunityName" below "Screening"
   check that page doesn't contain stored value from "opportunityName" below "New"
-  click stored value "opportunityCard" using ai
+  click link stored value "opportunityName" using the mouse
   check that page contains button "Expand record"
   click button "Expand record"
   check that page contains stored value from "opportunityName"
