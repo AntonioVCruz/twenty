@@ -6,10 +6,15 @@ steps: |
   type tab
   check that page contains stored value from "noteName"
   check that page contains "Relations"
-  click "the note body editor in the side panel" using ai
+  check that page contains "Type '/' for commands, '@' for mentions" using OCR
+  click "Type '/' for commands, '@' for mentions" using ai
   type stored value "noteBody"
+  check that page contains stored value from "noteBody"
+  type tab
   click button "Close side panel"
+  check that page doesn't contain button "Close side panel"
   check that page contains stored value from "noteName"
+  check that page contains stored value from "noteBody"
   reload
   check that page contains "Partnership Opportunity"
   Open the owned note and verify its saved content

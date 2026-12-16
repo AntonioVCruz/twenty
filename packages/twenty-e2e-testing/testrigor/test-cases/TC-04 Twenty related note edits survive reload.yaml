@@ -9,10 +9,13 @@ customSteps: |
   save stored value "originalBody" as "noteBody"
   Open the seeded company for the owned note
   Create the owned related note and verify persistence
-  click "the note body editor in the side panel" using ai
+  click stored value "originalBody" to the right of "Note" using the mouse
   type ctrl+a
   type stored value "replacementBody"
+  check that page contains stored value from "replacementBody"
+  type tab
   click button "Close side panel"
+  check that page doesn't contain button "Close side panel"
   reload
   check that page contains "Partnership Opportunity"
   save stored value "replacementBody" as "noteBody"

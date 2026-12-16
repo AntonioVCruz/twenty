@@ -31,7 +31,7 @@ customSteps: |
   scroll up on "Tim Apple" below "Screening" using the mouse
   check that page contains stored value from "opportunityName" below "Screening"
   check that page doesn't contain stored value from "opportunityName" below "New"
-  click link stored value "opportunityName" using the mouse
+  click link stored value "opportunityName" without scrolling using the mouse
   check that page contains button "Expand record"
   click button "Expand record"
   check that page contains stored value from "opportunityName"
