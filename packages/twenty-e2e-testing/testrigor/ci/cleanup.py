@@ -5,7 +5,7 @@ import re
 import subprocess
 import sys
 
-from run import require, save
+from run import POLICY, diagnostic_tail, log_link, require, save
 
 os.umask(0o077)
 temporary = Path(os.environ['RUNNER_TEMP']).resolve()
@@ -27,27 +27,18 @@ if (state / 'fixture.env').is_file():
     }
     secrets = [line.split('=', 1)[1] for line in (state / 'fixture.env').read_text().splitlines()
                if line.startswith(('APP_SECRET=', 'PG_DATABASE_PASSWORD='))]
-    diagnostic_lines = []
     install_log = temporary / 'twenty-install.log'
-    combined = logs.stdout.decode('utf-8', errors='replace')
+    (output / 'container-tail.txt').write_text(diagnostic_tail(logs.stdout.decode('utf-8', errors='replace'), secrets), encoding='utf-8')
     if install_log.is_file():
-        combined += '\n' + install_log.read_text(encoding='utf-8', errors='replace')
-    for line in combined.splitlines():
-        if re.search(r'error|fatal|oom|timeout|refusing|failed', line, re.I):
-            for secret in secrets:
-                if secret:
-                    line = line.replace(secret, '[REDACTED]')
-            line = re.sub(r'(postgres(?:ql)?://)[^@\s]+@', r'\1[REDACTED]@', line)
-            line = re.sub(r'Bearer\s+\S+', 'Bearer [REDACTED]', line, flags=re.I)
-            line = re.sub(r'(https?://[^?\s]+)\?\S+', r'\1?[REDACTED]', line)
-            diagnostic_lines.append(line[:500])
-    if diagnostic_lines:
-        (output / 'failure-diagnostics.txt').write_text('\n'.join(diagnostic_lines[-20:]) + '\n', encoding='utf-8')
+        (output / 'installer-tail.txt').write_text(diagnostic_tail(install_log.read_text(encoding='utf-8', errors='replace'), secrets), encoding='utf-8')
     destroyed = subprocess.run(['bash', str(installer), 'destroy', 'ci'], capture_output=True)
     receipt['destroy_exit'] = destroyed.returncode
     receipt['credentials_removed'] = not (state / 'fixture.env').exists()
 else:
     receipt['credentials_removed'] = True
 save(output / 'cleanup.json', receipt)
+outcome_file = output / 'outcome.json'
+outcome = json.loads(outcome_file.read_text()) if outcome_file.is_file() else {}
+log_link(outcome.get('run'), POLICY['visibility'], POLICY['public_url_validated'], os.environ)
 print(json.dumps(receipt))
 sys.exit(0 if receipt['destroy_exit'] in (None, 0) and receipt['credentials_removed'] else 1)

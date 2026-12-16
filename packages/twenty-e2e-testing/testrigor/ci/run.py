@@ -39,6 +39,18 @@ def save(path, value):
     temporary.replace(path)
 
 
+def diagnostic_tail(text, secrets):
+    text = re.sub(r'\x1b\[[0-9;]*[A-Za-z]', '', text)
+    for secret in secrets:
+        if secret:
+            text = text.replace(secret, '[REDACTED]')
+    text = re.sub(r'(postgres(?:ql)?://)[^@\s]+@', r'\1[REDACTED]@', text)
+    text = re.sub(r'Bearer\s+\S+', 'Bearer [REDACTED]', text, flags=re.I)
+    text = re.sub(r'(https?://[^?\s]+)\?\S+', r'\1?[REDACTED]', text)
+    lines = [line[:500] for line in text.splitlines() if not re.search(r'build/assets/|gzip:', line)]
+    return '\n'.join(lines[-40:]) + '\n'
+
+
 def trusted(environment):
     return (environment.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
             and environment.get('GITHUB_REF') == 'refs/heads/main'

@@ -25,6 +25,29 @@ def valid_audit():
 
 
 class EvidenceChecks(unittest.TestCase):
+    def test_bounded_diagnostics_preserve_real_failure_and_redact(self):
+        text = 'fatal startup secret-value postgres://user:password@db/app Bearer private-token https://example.invalid/file?signature=private\n'
+        text += '\n'.join('build/assets/ErrorState.js gzip: 123' for _ in range(100))
+        text += '\nFixture seed did not produce the expected workspace\n'
+        result = run.diagnostic_tail(text, ['secret-value'])
+        self.assertIn('fatal startup', result)
+        self.assertIn('Fixture seed did not produce', result)
+        self.assertNotIn('secret-value', result)
+        self.assertNotIn('password', result)
+        self.assertNotIn('private-token', result)
+        self.assertNotIn('signature=private', result)
+        self.assertLessEqual(len(result.splitlines()), 40)
+
+    def test_actual_cleanup_logs_no_run_after_skipped_runner(self):
+        with tempfile.TemporaryDirectory() as directory:
+            environment = dict(os.environ, RUNNER_TEMP=directory, GITHUB_RUN_ID='123',
+                               TWENTY_E2E_JOB_ID='123-1', TWENTY_E2E_STATE_ROOT=str(Path(directory) / 'state'),
+                               GITHUB_REPOSITORY='owner/repo')
+            result = subprocess.run([sys.executable, str(run.HERE / 'cleanup.py')], env=environment, capture_output=True)
+            self.assertEqual(result.returncode, 0)
+            self.assertIn(b'No identified testRigor run', result.stdout)
+            self.assertIn(b'/actions/runs/123', result.stdout)
+
     def test_actual_remote_audit_reads_warning_values(self):
         class FixtureApi:
             warning = None
@@ -229,6 +252,44 @@ esac
             rejected(['install', 'ci'], 'Refusing foreign volume', FIXTURE_TEST='foreign')
             (state / 'lock').mkdir()
             rejected(['install', 'ci'], 'is busy')
+            (state / 'lock').rmdir()
+            docker.write_text('''#!/usr/bin/env bash
+shift 2
+case "$1 $2" in
+  'context inspect') echo unix:///var/run/docker.sock ;;
+  'info --format') echo linux ;;
+  'ps -aq'|'volume ls'|'network ls') ;;
+  'image inspect') echo sha256:offline ;;
+  'container inspect')
+    if [[ $* == *PortBindings* ]]; then printf '127.0.0.1 13020\\n::1 13020\\n'; else echo 'sha256:offline true'; fi ;;
+  'compose --project-name')
+    case "$*" in
+      *' ps -q server') echo server ;;
+      *' ps -q worker') echo worker ;;
+      *' ps') ;;
+      *' port server 3000') echo 127.0.0.1:13020 ;;
+      *' redis redis-cli ping') echo PONG ;;
+      *' server jq '*) cat >/dev/null ;;
+      *databaseSchema*) echo workspace_offline ;;
+      *'SELECT count('* ) echo 1 ;;
+      *) echo 'UNEXPECTED MUTATION' >&2; exit 91 ;;
+    esac ;;
+  *) echo 'UNEXPECTED MUTATION' >&2; exit 91 ;;
+esac
+''', newline='\n')
+            curl = temporary / 'curl'
+            curl.write_text('''#!/usr/bin/env bash
+case "${!#}" in
+  */healthz) echo '{"status":"ok"}' ;;
+  */client-config) echo '{"serverUrl":"http://localhost:13020"}' ;;
+  *) echo '<html>offline</html>' ;;
+esac
+''', newline='\n')
+            curl.chmod(0o755)
+            completed = subprocess.run([bash, '-c', prefix, 'offline', str(installer), 'status', 'ci'],
+                                       env=environment, capture_output=True, text=True)
+            self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+            self.assertIn('HTTP, PostgreSQL fixture, Redis and running worker verified', completed.stdout)
 
 
 if __name__ == '__main__':

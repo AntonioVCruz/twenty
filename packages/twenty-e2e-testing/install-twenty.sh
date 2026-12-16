@@ -245,11 +245,12 @@ fixture_ready() {
 verify_ready() {
   local server_id worker_id image_id container
   local bindings
-  bindings=$(compose port server 3000)
   if [[ $lane == ci ]]; then
-    grep -Fqx "127.0.0.1:$port" <<<"$bindings" &&
-      grep -Fqx "[::1]:$port" <<<"$bindings" || die 'Expected both loopback bindings.'
+    bindings=$(docker_local container inspect --format '{{range (index .HostConfig.PortBindings "3000/tcp")}}{{println .HostIp .HostPort}}{{end}}' "$(compose ps -q server)")
+    grep -Fqx "127.0.0.1 $port" <<<"$bindings" &&
+      grep -Fqx "::1 $port" <<<"$bindings" || die 'Expected both loopback bindings.'
   else
+    bindings=$(compose port server 3000)
     [[ $bindings == "127.0.0.1:$port" ]] || die 'Expected a loopback-only HTTP port.'
   fi
   http /healthz | grep -Eq '"status"[[:space:]]*:[[:space:]]*"ok"' ||
