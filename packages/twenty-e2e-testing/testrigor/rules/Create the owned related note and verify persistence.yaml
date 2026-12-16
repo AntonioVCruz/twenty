@@ -10,7 +10,7 @@ steps: |
   click "Type '/' for commands, '@' for mentions" using ai
   type stored value "noteBody"
   check that page contains stored value from "noteBody"
-  type tab
+  click on exactly "Fields" using the mouse
   click button "Close side panel"
   check that page doesn't contain button "Close side panel"
   check that page contains stored value from "noteName"

@@ -9,11 +9,11 @@ customSteps: |
   save stored value "originalBody" as "noteBody"
   Open the seeded company for the owned note
   Create the owned related note and verify persistence
-  click stored value "originalBody" to the right of "Note" using the mouse
+  click "the existing note body text in the editor in the right side panel" using ai
   type ctrl+a
   type stored value "replacementBody"
   check that page contains stored value from "replacementBody"
-  type tab
+  click on exactly "Fields" using the mouse
   click button "Close side panel"
   check that page doesn't contain button "Close side panel"
   reload
