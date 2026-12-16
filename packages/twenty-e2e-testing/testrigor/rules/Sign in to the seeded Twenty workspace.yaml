@@ -1,0 +1,7 @@
+ruleName: Sign in to the seeded Twenty workspace
+labels: [twenty-fixture-login]
+steps: |
+  click "Continue with Email" if exists
+  click on exactly "Continue"
+  click on exactly "Sign in"
+  click "Apple" if page contains "Choose a workspace"

@@ -1,0 +1,15 @@
+labels: [twenty-fixture-notes]
+steps: |
+  click "the plus button at the upper right of the Notes widget" using ai
+  check that page contains input "Title"
+  enter stored value "noteName" into "Title"
+  type tab
+  check that page contains stored value from "noteName"
+  check that page contains "Relations"
+  click "the note body editor in the side panel" using ai
+  type stored value "noteBody"
+  click button "Close side panel"
+  check that page contains stored value from "noteName"
+  reload
+  check that page contains "Partnership Opportunity"
+  Open the owned note and verify its saved content

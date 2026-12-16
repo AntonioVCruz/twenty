@@ -1,0 +1,58 @@
+x-fixture-owner: &fixture-owner
+  io.twenty.e2e.fixture-owner: ${TWENTY_FIXTURE_OWNER:?}
+
+x-app-environment: &app-environment
+  APP_SECRET: ${APP_SECRET:?}
+  PG_DATABASE_URL: postgres://postgres:${PG_DATABASE_PASSWORD:?}@db:5432/default
+  REDIS_URL: redis://redis:6379
+  SERVER_URL: ${SERVER_URL:?}
+  FRONTEND_URL: ${SERVER_URL:?}
+  IS_MULTIWORKSPACE_ENABLED: 'false'
+  E2E_SEED_WORKSPACE_ID: ${TWENTY_FIXTURE_WORKSPACE:?}
+  SIGN_IN_PREFILLED: 'true'
+  STORAGE_TYPE: LOCAL
+  DISABLE_CRON_JOBS_REGISTRATION: 'true'
+
+services:
+  server:
+    image: ${TWENTY_FIXTURE_IMAGE:?}
+    pull_policy: never
+    restart: 'on-failure:3'
+    labels: *fixture-owner
+    ports: !override
+      - '127.0.0.1:${TWENTY_FIXTURE_PORT:?}:3000'
+    environment: !override
+      <<: *app-environment
+      NODE_PORT: '3000'
+  worker:
+    image: ${TWENTY_FIXTURE_IMAGE:?}
+    pull_policy: never
+    restart: 'on-failure:3'
+    labels: *fixture-owner
+    environment: !override
+      <<: *app-environment
+      DISABLE_DB_MIGRATIONS: 'true'
+  db:
+    image: postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+    labels: *fixture-owner
+    environment: !override
+      POSTGRES_DB: default
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${PG_DATABASE_PASSWORD:?}
+  redis:
+    image: redis:8@sha256:e490f9a6ba3361161b216cfd6f2fc4126c6e41d63b4c3611fb36dd3f14757030
+    labels: *fixture-owner
+    volumes:
+      - redis-data:/data
+
+networks:
+  default:
+    labels: *fixture-owner
+
+volumes:
+  db-data:
+    labels: *fixture-owner
+  redis-data:
+    labels: *fixture-owner
+  server-local-data:
+    labels: *fixture-owner

@@ -1,0 +1,41 @@
+uuid: 0acf77f8-9a0b-4b0a-9085-b37373b4c864
+customSteps: |
+  Sign in to the seeded Twenty workspace
+  generate from regex "[a-z]{10}", and save as "viewSuffix"
+  save string with parameters "Twenty QA View ${viewSuffix}" as "viewName"
+  click on exactly "Companies"
+  check that page contains "All Companies"
+  check that page contains "Google"
+  check that page contains "Microsoft"
+  click on exactly "Filter"
+  click on exactly "Name" below "Search fields"
+  type "Googl"
+  type enter
+  check that page contains "Google"
+  check that page doesn't contain "Microsoft"
+  click on exactly "View update options"
+  click on exactly "Create view"
+  check that page contains "Create view"
+  type ctrl+a
+  type stored value "viewName"
+  click on exactly "Create new view"
+  check that page contains stored value from "viewName"
+  reload
+  check that page contains stored value from "viewName"
+  check that page contains "Googl"
+  check that page contains "Google"
+  check that page doesn't contain "Microsoft"
+  click stored value "viewName"
+  click on exactly "All Companies"
+  check that page contains "Google"
+  check that page contains "Microsoft"
+  click on exactly "All Companies"
+  hover over stored value "viewName"
+  click button "More options" to the right of stored value "viewName"
+  click on exactly "Delete"
+  reload
+  check that page contains "All Companies"
+  check that page contains "Google"
+  check that page contains "Microsoft"
+  click on exactly "All Companies"
+  check that page doesn't contain stored value from "viewName"

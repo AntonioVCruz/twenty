@@ -1,0 +1,112 @@
+name: Experimental testRigor E2E
+run-name: ${{ inputs.proposal_title }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      proposal_title:
+        description: Contribution title for the fork verification
+        default: 'test(e2e): add opt-in coverage for persisted CRM workflows'
+        required: true
+      proposal_body:
+        description: Contribution description for the run summary
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testrigor-p9YNfasyzg9ehzqvf
+  cancel-in-progress: false
+
+jobs:
+  configuration:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: testrigor-ci
+    outputs:
+      ready: ${{ steps.configuration.outputs.ready }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Check opt-in configuration
+        id: configuration
+        env:
+          TESTRIGOR_API_KEY: ${{ secrets.TESTRIGOR_CI_TOKEN }}
+          TESTRIGOR_SUITE_ID: ${{ vars.TESTRIGOR_SUITE_ID }}
+        run: python3 packages/twenty-e2e-testing/testrigor/ci/run.py gate
+
+  verify:
+    needs: configuration
+    if: needs.configuration.outputs.ready == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    environment: testrigor-ci
+    env:
+      TWENTY_E2E_SOURCE_SHA: ${{ github.sha }}
+      TWENTY_E2E_JOB_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22.15.0'
+      - name: Prepare private paths and contribution summary
+        env:
+          PROPOSAL_TITLE: ${{ inputs.proposal_title }}
+          PROPOSAL_BODY: ${{ inputs.proposal_body }}
+        run: |
+          printf 'TWENTY_E2E_STATE_ROOT=%s/twenty-fixture\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+          printf 'TWENTY_TESTRIGOR_PACKAGE=%s/testrigor-cli/node_modules/@testrigor/testrigor-cli\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+          printf '# %s\n\n%s\n' "$PROPOSAL_TITLE" "$PROPOSAL_BODY" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify helper behavior offline
+        run: |
+          python3 packages/twenty-e2e-testing/testrigor/ci/test_ci.py
+          node packages/twenty-e2e-testing/testrigor/ci/test_capture.cjs
+      - name: Install pinned CLI
+        timeout-minutes: 5
+        run: npm install --prefix "$RUNNER_TEMP/testrigor-cli" --ignore-scripts --no-audit --no-fund @testrigor/testrigor-cli@3.0.0
+      - name: Check fixture resources
+        run: |
+          set -euo pipefail
+          test "$(nproc)" -ge 4
+          test "$(awk '/MemTotal/ {print $2}' /proc/meminfo)" -ge 14000000
+          test "$(df -Pk "$RUNNER_TEMP" | awk 'NR==2 {print $4}')" -ge 20000000
+          docker compose version
+          docker buildx version
+          df -h "$RUNNER_TEMP"
+          free -h
+          printf '[worker.oci]\n  max-parallelism = 1\n' > "$RUNNER_TEMP/twenty-buildkit.toml"
+          docker buildx create --name twenty-ci --driver docker-container --driver-opt image=moby/buildkit:v0.20.2@sha256:c457984bd29f04d6acc90c8d9e717afe3922ae14665f3187e0096976fe37b1c8 --config "$RUNNER_TEMP/twenty-buildkit.toml" --use
+      - name: Build and seed disposable source fixture
+        timeout-minutes: 55
+        env:
+          BUILDX_BUILDER: twenty-ci
+        run: |
+          set -euo pipefail
+          bash packages/twenty-e2e-testing/install-twenty.sh install ci > "$RUNNER_TEMP/twenty-install.log" 2>&1
+          bash packages/twenty-e2e-testing/install-twenty.sh status ci
+          curl --fail --silent --noproxy '*' http://127.0.0.1:13020/healthz > /dev/null
+          curl --fail --silent --noproxy '*' 'http://[::1]:13020/healthz' > /dev/null
+      - name: Run exactly one five-case branch experiment
+        timeout-minutes: 25
+        env:
+          TESTRIGOR_API_KEY: ${{ secrets.TESTRIGOR_CI_TOKEN }}
+          TESTRIGOR_SUITE_ID: ${{ vars.TESTRIGOR_SUITE_ID }}
+        run: python3 packages/twenty-e2e-testing/testrigor/ci/run.py run
+      - name: Preserve failure diagnostics and destroy owned fixture
+        if: always()
+        run: python3 packages/twenty-e2e-testing/testrigor/ci/cleanup.py
+      - name: Upload minimal evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: testrigor-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/twenty-testrigor-${{ github.run_id }}/public
+          retention-days: 7
+          if-no-files-found: warn

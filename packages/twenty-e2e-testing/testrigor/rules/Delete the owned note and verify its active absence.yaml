@@ -1,0 +1,8 @@
+labels: [twenty-fixture-notes]
+steps: |
+  click button "Options"
+  click on exactly "Delete Note"
+  check that page doesn't contain button "Close side panel"
+  reload
+  check that page contains "Partnership Opportunity"
+  check that page doesn't contain stored value from "noteName"

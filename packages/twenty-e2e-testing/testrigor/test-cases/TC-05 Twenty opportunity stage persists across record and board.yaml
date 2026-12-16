@@ -1,0 +1,43 @@
+customSteps: |
+  Sign in to the seeded Twenty workspace
+  generate from regex "[a-z]{12}", and save as "opportunitySuffix"
+  save string with parameters "Twenty QA TC05 Opportunity ${opportunitySuffix}" as "opportunityName"
+  save string with parameters "the opportunity card titled ${opportunityName} in the Screening column" as "opportunityCard"
+  click link "Opportunities"
+  check that page contains "By Stage"
+  click button "Create Opportunity"
+  enter stored value "opportunityName" into "Name"
+  check that page contains "New" below "Stage"
+  click button "Create" below "Owner"
+  check that page doesn't contain "Create Opportunity"
+  check that page contains stored value from "opportunityName"
+  click button "Expand record"
+  check that page contains "New" to the right of "Stage"
+  hover over "New" to the right of "Stage"
+  click "New" to the right of "Stage"
+  check that page contains "Screening" below "Search"
+  click on exactly "Screening" below "Search"
+  check that page contains "Screening" to the right of "Stage"
+  click link "Opportunities"
+  check that page contains "By Stage"
+  scroll up on "Screening" using the mouse until page contains stored value from "opportunityName"
+  scroll up on "Screening" using the mouse
+  check that page contains stored value from "opportunityName" below "Screening"
+  check that page doesn't contain stored value from "opportunityName" below "New"
+  reload
+  check that page contains "By Stage"
+  scroll up on "Screening" using the mouse until page contains stored value from "opportunityName"
+  scroll up on "Screening" using the mouse
+  check that page contains stored value from "opportunityName" below "Screening"
+  check that page doesn't contain stored value from "opportunityName" below "New"
+  click stored value "opportunityCard" using ai
+  check that page contains button "Expand record"
+  click button "Expand record"
+  check that page contains stored value from "opportunityName"
+  check that page contains "Screening" to the right of "Stage"
+  click button "Command Menu"
+  click on exactly "Delete Opportunity"
+  click link "Opportunities"
+  reload
+  check that page contains "By Stage"
+  check that page doesn't contain stored value from "opportunityName"
