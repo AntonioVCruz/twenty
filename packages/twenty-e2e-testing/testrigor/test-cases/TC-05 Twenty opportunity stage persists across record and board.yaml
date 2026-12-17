@@ -34,7 +34,6 @@ customSteps: |
   check that page contains stored value from "opportunityName" below "Screening"
   check that page doesn't contain stored value from "opportunityName" below "New"
   click link stored value "opportunityName"
-  check that page contains button "Expand record"
   click button "Expand record"
   check that page contains stored value from "opportunityName"
   check that page contains "Screening" to the right of "Stage"

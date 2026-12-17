@@ -10,7 +10,7 @@
   "sha256": {
     "test-cases/TC-03 Twenty related task completion and reopening survive reload.yaml": "16a1600d1ec4c874b3e7f447e163ef9e7611e64e4385c9e60ae510a18c2596a3",
     "test-cases/TC-04 Twenty related note edits survive reload.yaml": "e70e2b96d9a68f11bccb4135fae5fa59a401583b40110b125fb6cd8619d2b600",
-    "test-cases/TC-05 Twenty opportunity stage persists across record and board.yaml": "374304feabafb03826e3047c7bd8ae2199c82f19ea8dec93ecaf59f4a4da8a73",
+    "test-cases/TC-05 Twenty opportunity stage persists across record and board.yaml": "d01801d9f5f36ed12d0ca25624d5c7a9d717c08400db3c0f31768ce944452297",
     "test-cases/Twenty Companies saved filter smoke.yaml": "4941ca7300fb33225a3cce4aed78aa8662f21d47054ea081a776bd4346a7d0ee",
     "test-cases/Twenty Person opens the linked company.yaml": "c3945c424dfd0867300ed3529d43af8fa8482443fab2a9b67a161c253ebd0fe5",
     "rules/Create the owned related note and verify persistence.yaml": "8dbfd2ab3bac0ac184ed3a5992f4de9e848e77b2f88b5274263180f0d53c96c6",
