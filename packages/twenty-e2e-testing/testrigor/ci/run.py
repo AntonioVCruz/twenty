@@ -296,7 +296,7 @@ def execute(directory):
                     'cli': '3.0.0', 'node': '22.15.0', 'expected_cases': POLICY['cases'], 'multiplicity': 5,
                     'visibility': POLICY['visibility'], 'root_before_sha256': root,
                     'github_run_id': os.environ['GITHUB_RUN_ID'], 'attempt': 1,
-                    'approval': 'One manually dispatched fork-only experiment; no replacement; Phase 4 pending'}
+                    'approval': 'One manually dispatched fork-only hosted verification; no root replacement'}
         save(output_directory / 'intent.json', manifest)
         arguments = ['node', str(Path(os.environ['TWENTY_TESTRIGOR_PACKAGE']) / 'bin/run'),
                      'test-suite', 'run', POLICY['suite'], '--localhost', '--url', TARGET,
