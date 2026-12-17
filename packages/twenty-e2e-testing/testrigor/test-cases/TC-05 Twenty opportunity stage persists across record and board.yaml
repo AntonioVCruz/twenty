@@ -19,17 +19,21 @@ customSteps: |
   check that page contains "Screening" to the right of "Stage"
   click link "Opportunities"
   check that page contains "By Stage"
-  hover over "Tim Apple" below "Screening"
-  scroll up by 1/2 of the screen using the mouse
+  click on exactly "Filter"
+  click on exactly "Name" below "Search fields"
+  type stored value "opportunityName"
+  type enter
   check that page contains stored value from "opportunityName" below "Screening"
   check that page doesn't contain stored value from "opportunityName" below "New"
   reload
   check that page contains "By Stage"
-  hover over "Tim Apple" below "Screening"
-  scroll up by 1/2 of the screen using the mouse
+  click on exactly "Filter"
+  click on exactly "Name" below "Search fields"
+  type stored value "opportunityName"
+  type enter
   check that page contains stored value from "opportunityName" below "Screening"
   check that page doesn't contain stored value from "opportunityName" below "New"
-  click on exactly stored value "opportunityName" without scrolling using the mouse
+  click link stored value "opportunityName"
   check that page contains button "Expand record"
   click button "Expand record"
   check that page contains stored value from "opportunityName"
@@ -39,4 +43,5 @@ customSteps: |
   click link "Opportunities"
   reload
   check that page contains "By Stage"
+  check that page contains "Microsoft"
   check that page doesn't contain stored value from "opportunityName"
