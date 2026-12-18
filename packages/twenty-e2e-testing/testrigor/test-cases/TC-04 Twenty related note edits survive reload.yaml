@@ -1,0 +1,24 @@
+customSteps: |
+  Sign in to the seeded Twenty workspace
+  generate from regex "[a-z]{12}", and save as "noteSuffix"
+  save string with parameters "Twenty QA TC04 Note ${noteSuffix}" as "noteName"
+  save string with parameters "Original Google note ${noteSuffix}" as "originalBody"
+  save string with parameters "Replacement Google note ${noteSuffix}" as "replacementBody"
+  save value "Google" as "companyName"
+  save value "goo.gle" as "companyDomain"
+  save stored value "originalBody" as "noteBody"
+  Open the seeded company for the owned note
+  Create the owned related note and verify persistence
+  click "the existing note body text in the editor in the right side panel" using ai
+  type ctrl+a
+  type stored value "replacementBody"
+  check that page contains stored value from "replacementBody"
+  click on exactly "Fields" using the mouse
+  click button "Close side panel"
+  check that page doesn't contain button "Close side panel"
+  reload
+  check that page contains "Partnership Opportunity"
+  save stored value "replacementBody" as "noteBody"
+  Open the owned note and verify its saved content
+  check that page doesn't contain stored value from "originalBody"
+  Delete the owned note and verify its active absence

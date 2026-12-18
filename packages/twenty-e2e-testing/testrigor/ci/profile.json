@@ -1,0 +1,38 @@
+{
+  "suite": "p9YNfasyzg9ehzqvf",
+  "visibility": "public",
+  "public_url_validated": true,
+  "public_url_validation": {
+    "run": "MNSB7Qmav7LkZ8xRJ",
+    "date": "2026-12-16",
+    "method": "Fresh logged-out browser showed Login/Sign up, exact run ID, branch, commit and one executed case"
+  },
+  "sha256": {
+    "test-cases/TC-03 Twenty related task completion and reopening survive reload.yaml": "16a1600d1ec4c874b3e7f447e163ef9e7611e64e4385c9e60ae510a18c2596a3",
+    "test-cases/TC-04 Twenty related note edits survive reload.yaml": "e70e2b96d9a68f11bccb4135fae5fa59a401583b40110b125fb6cd8619d2b600",
+    "test-cases/TC-05 Twenty opportunity stage persists across record and board.yaml": "d01801d9f5f36ed12d0ca25624d5c7a9d717c08400db3c0f31768ce944452297",
+    "test-cases/Twenty Companies saved filter smoke.yaml": "4941ca7300fb33225a3cce4aed78aa8662f21d47054ea081a776bd4346a7d0ee",
+    "test-cases/Twenty Person opens the linked company.yaml": "c3945c424dfd0867300ed3529d43af8fa8482443fab2a9b67a161c253ebd0fe5",
+    "rules/Create the owned related note and verify persistence.yaml": "8dbfd2ab3bac0ac184ed3a5992f4de9e848e77b2f88b5274263180f0d53c96c6",
+    "rules/Delete the owned note and verify its active absence.yaml": "a84c52230504df5d965e734b61896f925526e31e27901480eb646e635af89458",
+    "rules/Open the owned note and verify its saved content.yaml": "f16a8eb6956fb32153d05d9d74d686532dc10308014545e28faf4a2a891d2151",
+    "rules/Open the seeded company for the owned note.yaml": "8830355a45288daa9d8f1264426b524409dfebfbcf252b051b30a7ad920732a1",
+    "rules/Sign in to the seeded Twenty workspace.yaml": "0ce844dfbde18260e6d37833816b602da9d751f22615899699fc8ba0553092e9"
+  },
+  "cases": [
+    "TC-03 Twenty related task completion and reopening survive reload",
+    "TC-04 Twenty related note edits survive reload",
+    "TC-05 Twenty opportunity stage persists across record and board",
+    "Twenty Companies saved filter smoke",
+    "Twenty Person opens the linked company"
+  ],
+  "stable_ids": {
+    "Twenty Companies saved filter smoke": "0acf77f8-9a0b-4b0a-9085-b37373b4c864",
+    "Twenty Person opens the linked company": "2f29ac70-f37e-41fe-9406-dcd321d8d389"
+  },
+  "retry_settings": {
+    "maximumNumerOfRetries": 0,
+    "maximumNumberOfPreviousClickRetries": 0,
+    "useParallelCombinator": false
+  }
+}

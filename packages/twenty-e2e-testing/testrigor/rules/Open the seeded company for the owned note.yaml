@@ -1,0 +1,9 @@
+labels: [twenty-fixture-notes]
+steps: |
+  click link "Companies"
+  check that page contains "All Companies"
+  click link stored value "companyName"
+  click on exactly "Expand record" if exists
+  check that page contains stored value from "companyDomain"
+  click link "Notes" to the right of "Timeline"
+  check that page contains "Partnership Opportunity"

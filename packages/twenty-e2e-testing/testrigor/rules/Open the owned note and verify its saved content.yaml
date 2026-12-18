@@ -1,0 +1,5 @@
+labels: [twenty-fixture-notes]
+steps: |
+  click on exactly stored value "noteName" using the mouse
+  check that page contains stored value from "noteBody"
+  check that page contains stored value from "companyName" to the right of "Relations"

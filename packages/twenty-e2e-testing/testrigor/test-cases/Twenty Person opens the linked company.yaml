@@ -1,0 +1,21 @@
+customSteps: |
+  Sign in to the seeded Twenty workspace
+  click on exactly "People"
+  check that page contains "All People"
+  click on exactly "Mark Young"
+  click on exactly "Expand record" if exists
+  check that page contains "mark.young@example.com"
+  check that page contains "Google"
+  click link "Google"
+  click on exactly "Expand record" if exists
+  check that page contains "Domain Name"
+  check that page contains "goo.gle"
+  check that page doesn't contain "microsoft.com"
+  check that page contains "Mark Young"
+  reload
+  check that page contains "goo.gle"
+  check that page contains "Mark Young"
+  check that page doesn't contain "microsoft.com"
+  go back
+  check that page contains "mark.young@example.com"
+  check that page contains "Google"
